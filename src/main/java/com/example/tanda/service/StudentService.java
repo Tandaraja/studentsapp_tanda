@@ -20,6 +20,7 @@ public class StudentService {
         this.repo = repo;
     }
 
+    // CREATE
     public Student save(StudentRequest request) {
         StudentEntity entity = new StudentEntity(
                 null,
@@ -31,6 +32,11 @@ public class StudentService {
 
         var saved = repo.save(entity);
 
+         boolean exists = repo.existsByFullnameAndDob(request.getFullname(), request.getDob());
+        if (exists) {
+            throw new RuntimeException("Siswa dengan nama lengkap dan tanggal lahir yang sama sudah ada.");
+        }
+
         return new Student(
                 saved.getId(),
                 saved.getNim(),
@@ -40,6 +46,7 @@ public class StudentService {
         );
     }
 
+    // READ ALL
     public List<Student> findAll() {
         return repo.findAll().stream()
                 .map(s -> new Student(
@@ -50,5 +57,34 @@ public class StudentService {
                         s.getDob()
                 ))
                 .toList();
+    }
+
+    // UPDATE
+    public Student update(Long id, StudentRequest request) {
+        StudentEntity entity = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+
+        entity.setNim(request.getNim());
+        entity.setFullname(request.getFullname());
+        entity.setAddress(request.getAddress());
+        entity.setDob(request.getDob());
+
+        var updated = repo.save(entity);
+
+        return new Student(
+                updated.getId(),
+                updated.getNim(),
+                updated.getFullname(),
+                updated.getAddress(),
+                updated.getDob()
+        );
+    }
+
+    // DELETE
+    public void delete(Long id) {
+        if (!repo.existsById(id)) {
+            throw new RuntimeException("Student not found");
+        }
+        repo.deleteById(id);
     }
 }
